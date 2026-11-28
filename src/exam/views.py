@@ -18,29 +18,9 @@ from exam.middleware.loggers import default_event_logger as event_logger
 
 logger=logging.getLogger("django")
 
-def get_ip(request):
-    ip = request.META.get('HTTP_X_FORWARDED_FOR')
-    if ip:
-        ip = ip.split(',')[0]
-    else:
-        ip = request.META.get('REMOTE_ADDR')
-    return ip
-
 def reset_login_attempts(user):
     user.login_attempts = 0
     user.save()
-
-# FLAW 5: Security Logging and Monitoring Failures
-# def log_event(request, event="", actor=None, msg=""):
-#     event_obj = LogEvent.objects.get(event_name=event)
-#     message = msg + "."
-#     if event_obj.severity_level.level > 2:
-#         ip = get_ip(request)
-#         message = msg + f", from IP address {ip}."
-#         logger.warning(msg)
-#     else:
-#         logger.info(msg)
-#     Log.objects.create(event_type=event_obj, message=message, actor=actor)
 
 def get_exam_context(exam):
     return {"id": exam.id, "name": exam.name}
@@ -108,18 +88,18 @@ def login_data_is_valid(request, form):
     if users:
         user = users[0]
 
-        if user.is_superuser:
-            event_logger.log_event(request=request,
-                      event="admin login attempt to normal user pages",
-                      actor=user,
-                      msg="Admin '"+ user.username +"' attempted login to normal user pages."
-            )
-            return False
+        # if user.is_superuser:
+        #     event_logger.log_event(request=request,
+        #               event="admin login attempt to normal user pages",
+        #               actor=user,
+        #               msg="Admin '"+ user.username +"' attempted login to normal user pages."
+        #     )
+        #     return False
 
         if form.is_valid():
             user = form.get_user()
 
-            if user.login_attempts > settings.MAX_LOGIN_ATTEMPTS-1:
+            if user.login_attempts > settings.MAX_LOGIN_ATTEMPTS-1 and :
                 event_logger.log_event(request=request,
                           event="locked account login attempt",
                           actor=user,
@@ -300,6 +280,10 @@ def question_view(request, exam_id, question_id):
 @require_GET
 @csrf_protect
 def results_view(request, exam_id, participant):
+    # FLAW 1: Broken Access Control
+    if request.user.username != participant:
+        return redirect(reverse("exam:index"))
+    
     results = Result.objects.filter(exam=exam_id, participant__username=participant)
 
     if results:

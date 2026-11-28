@@ -33,9 +33,9 @@ DEBUG = os.getenv("DEBUG") or True
 SECRET_KEY = (os.getenv("SECRET_KEY")
               or "614f57b217f4195e2a0860bad79f4ab1ae0a07bfd25ce87711cd324894ca2e77")
 
-ALLOWED_HOSTS = [os.getenv("ALLOWED_HOSTS")] or []
+ALLOWED_HOSTS = [os.getenv("ALLOWED_HOSTS") or "127.0.0.1"]
 
-ADMINS = [os.getenv("ADMINS")] or ["admin@example.com"]
+ADMINS = [os.getenv("ADMINS") or "admin@example.com"]
 
 MAX_LOGIN_ATTEMPTS = 3
 
@@ -86,17 +86,9 @@ TEMPLATES = [
 
 MAILERS = {
     "default": {
-        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "BACKEND": "django.core.mail.backends.filebased.EmailBackend",
         "OPTIONS": {
-            "host": "localhost",
-            "use_tls": True,
-            "username": "user",
-            "password": "password",
-        },
-    },
-    "admin": {
-        "OPTIONS": {
-            "host": "localhost",
+            "file_path": "tmp/mail",
         },
     },
     "file": {
