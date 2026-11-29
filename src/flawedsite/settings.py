@@ -30,17 +30,15 @@ except FileNotFoundError:
 DEBUG = os.getenv("DEBUG") == "True"
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = (os.getenv("SECRET_KEY")
-              or "614f57b217f4195e2a0860bad79f4ab1ae0a07bfd25ce87711cd324894ca2e77")
+SECRET_KEY = os.getenv("SECRET_KEY")
 
-SECURED_FIELDS_KEY = (os.getenv("SECURED_FIELDS_KEY")
-              or 'i8sj-4uHlROlvcgfSMH12A9yXgy6IHyrkgAmOU48hwM=')
+SECURED_FIELDS_KEY = os.getenv("SECURED_FIELDS_KEY")
 
-SECURED_FIELDS_HASH_SALT = os.getenv("SECURED_FIELDS_HASH_SALT") or '85f3ac08'
+SECURED_FIELDS_HASH_SALT = os.getenv("SECURED_FIELDS_HASH_SALT")
 
-ALLOWED_HOSTS = [os.getenv("ALLOWED_HOSTS") or "127.0.0.1"]
+ALLOWED_HOSTS = ["127.0.0.1"]
 
-ADMINS = [os.getenv("ADMINS") or "admin@example.com"]
+ADMINS = ["admin@example.com"]
 
 MAX_LOGIN_ATTEMPTS = 3
 LOCKOUT_TIME_S = 86400
