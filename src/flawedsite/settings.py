@@ -92,12 +92,6 @@ TEMPLATES = [
 ]
 
 MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.filebased.EmailBackend",
-        "OPTIONS": {
-            "file_path": "tmp/mail",
-        },
-    },
     "admin": {
         "BACKEND": "django.core.mail.backends.filebased.EmailBackend",
         "OPTIONS": {
@@ -199,6 +193,12 @@ AUTH_PASSWORD_VALIDATORS = [
     },
     {
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+    },
+    {
+        'NAME': 'exam.middleware.registration.CharacterPasswordValidator',
+        'OPTIONS': {
+                    'min_amount': 2,
+        }
     },
 ]
 

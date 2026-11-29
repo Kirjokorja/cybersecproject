@@ -316,11 +316,11 @@ class RegisterUserView(View):
         for error in form.errors:
             logger.info("'%s': '%s'", error, form.errors[error][0])
             if error == "username":
-                messages.info(request, f"Username: {form.errors[error][0]}")
+                messages.info(request, form.errors[error][0])
             if error == "password1":
-                messages.info(request, f"Password 1: {form.errors[error][0]}")
+                messages.info(request, form.errors[error][0])
             if error == "password2":
-                messages.info(request, f"Password 2: {form.errors[error][0]}")
+                messages.info(request, form.errors[error][0])
 
         return redirect(reverse("exam:register-user"))
 
@@ -385,9 +385,9 @@ class LoginView(View):
         context['form'] = AuthenticationForm()
         return render(request, "exam/login.html", context)
 
-    
     def post(self, request):
         form = AuthenticationForm(data=request.POST)
+
         # FLAW 4: Identification and Authentication Failures
         if login_data_is_valid(request, form):
         # if form.is_valid():
