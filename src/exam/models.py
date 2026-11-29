@@ -2,6 +2,7 @@ from django.db import models
 from django.apps import apps
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.contrib.auth.hashers import make_password, check_password
+import secured_fields
 
 class CustomUserManager(BaseUserManager):
 
@@ -40,6 +41,7 @@ class CustomUserManager(BaseUserManager):
 
 class User(AbstractUser):
     login_attempts = models.IntegerField(default=0)
+    # lockout_time = models.DateTimeField(auto_now=True)
 
     objects = CustomUserManager()
 
@@ -122,7 +124,7 @@ class LogEvent(models.Model):
 class Log(models.Model):
     time = models.DateTimeField(auto_now=True)
     event_type = models.ForeignKey(LogEvent, null=True, on_delete=models.SET_NULL)
-    message = models.TextField()
+    message = secured_fields.EncryptedTextField()
     actor = models.ForeignKey(User, null=True, on_delete=models.SET_NULL)
 
     def __str__(self):

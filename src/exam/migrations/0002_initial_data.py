@@ -2,10 +2,10 @@ from django.db import migrations
 from exam.models import User, Choice, Question, Exam, Result, EventGroup, LogEvent, EventSeverity
 
 def add_event_severity_level(apps, schema_editor):
-    EventSeverity.objects.create(severity_name="info", level=1)
-    EventSeverity.objects.create(severity_name="warning", level=2)
-    EventSeverity.objects.create(severity_name="error", level=3)
-    EventSeverity.objects.create(severity_name="critical", level=4)
+    EventSeverity.objects.create(severity_name="Info", level=1)
+    EventSeverity.objects.create(severity_name="Warning", level=2)
+    EventSeverity.objects.create(severity_name="Error", level=3)
+    EventSeverity.objects.create(severity_name="Critical", level=4)
 
 def add_event_groups(apps, schema_editor):
     level_1 = EventSeverity.objects.get(level=1)
@@ -17,8 +17,7 @@ def add_event_groups(apps, schema_editor):
     EventGroup.objects.create(group_name="Exceptions", severity_level=level_3)
 
 def add_log_events(apps, schema_editor):
-    level_3 = EventSeverity.objects.get(level=3)
-    level_4 = EventSeverity.objects.get(level=4)
+    level_2 = EventSeverity.objects.get(level=2)
     user_actions = EventGroup.objects.get(group_name="User Actions")
     admin_actions = EventGroup.objects.get(group_name="Admin Actions")
     exception = EventGroup.objects.get(group_name="Exceptions")
@@ -27,17 +26,17 @@ def add_log_events(apps, schema_editor):
     LogEvent.objects.create(event_group=user_actions, event_name="register user failed", severity_level=user_actions.severity_level)
     LogEvent.objects.create(event_group=user_actions, event_name="login success", severity_level=user_actions.severity_level)
     LogEvent.objects.create(event_group=user_actions, event_name="login failed", severity_level=user_actions.severity_level)
-    LogEvent.objects.create(event_group=user_actions, event_name="locked account login attempt", severity_level=level_3)
-    LogEvent.objects.create(event_group=user_actions, event_name="consecutive failed login attempts", severity_level=level_3)
+    LogEvent.objects.create(event_group=user_actions, event_name="locked account login attempt", severity_level=level_2)
+    LogEvent.objects.create(event_group=user_actions, event_name="consecutive failed login attempts", severity_level=level_2)
     LogEvent.objects.create(event_group=user_actions, event_name="logout", severity_level=user_actions.severity_level)
+    LogEvent.objects.create(event_group=user_actions, event_name="exam completed", severity_level=user_actions.severity_level)
 
     LogEvent.objects.create(event_group=admin_actions, event_name="admin register success", severity_level=admin_actions.severity_level)
     LogEvent.objects.create(event_group=admin_actions, event_name="admin register failed", severity_level=admin_actions.severity_level)
     LogEvent.objects.create(event_group=admin_actions, event_name="admin login success", severity_level=admin_actions.severity_level)
     LogEvent.objects.create(event_group=admin_actions, event_name="admin login failed", severity_level=admin_actions.severity_level)
-    LogEvent.objects.create(event_group=admin_actions, event_name="admin login attempt to normal user pages", severity_level=level_3)
-    LogEvent.objects.create(event_group=admin_actions, event_name="admin locked account login attempt", severity_level=level_4)
-    LogEvent.objects.create(event_group=admin_actions, event_name="admin consecutive failed login attempts", severity_level=level_4)
+    LogEvent.objects.create(event_group=admin_actions, event_name="admin locked account login attempt", severity_level=admin_actions.severity_level)
+    LogEvent.objects.create(event_group=admin_actions, event_name="admin consecutive failed login attempts", severity_level=admin_actions.severity_level)
     LogEvent.objects.create(event_group=admin_actions, event_name="admin logout", severity_level=admin_actions.severity_level)
 
     LogEvent.objects.create(event_group=exception, event_name="GeneralException", severity_level=exception.severity_level)

@@ -13,7 +13,8 @@ dependencies = [
     "urllib3 (>=2.0.0,<3.0.0)",
     "requests (>=2.34.2,<3.0.0)",
     "python-dotenv (>=1.2.4,<2.0.0)",
-    "invoke (>=3.0.3,<4.0.0)"
+    "invoke (>=3.0.3,<4.0.0)",
+    "django-secured-fields (>=0.5.2,<0.6.0)",
 ]
 
 [tool.poetry]

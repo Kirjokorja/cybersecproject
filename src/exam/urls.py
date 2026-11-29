@@ -24,7 +24,6 @@ urlpatterns = [
     path("login/", LoginView.as_view(), name="login"),
     path("logout/", views.logout_view, name="logout"),
     path("", views.index, name="index"),
-    path("admin/exams/", views.admin_exams, name="admin-exams"),
     path("register-user/", RegisterUserView.as_view(), name="register-user"),
     path("exam/", include(extra_patterns)),
 ]
