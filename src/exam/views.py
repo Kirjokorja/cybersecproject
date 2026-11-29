@@ -55,6 +55,9 @@ def update_result(result, choice):
         result.answered = 0
     result.save()
 
+def error_404(request, exception):
+    return redirect(reverse("exam:index"))
+
 def query_exam_flawed(user_id, query):
     sql = """SELECT DISTINCT exam_exam.id,
                             exam_exam.name 
