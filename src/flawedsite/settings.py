@@ -11,31 +11,22 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 from pathlib import Path
-import os
-from dotenv import load_dotenv
+from decouple import config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-
-env_path = os.path.join(BASE_DIR, ".env")
-try:
-    load_dotenv(dotenv_path=env_path)
-except FileNotFoundError:
-    pass
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv("DEBUG") == "True"
+DEBUG = config('DEBUG', default=False, cast=bool) == ""
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv("SECRET_KEY")
+SECRET_KEY = config('SECRET_KEY')
 
-SECRET_FERNET_KEY = os.getenv("SECRET_FERNET_KEY")
-
-SECURED_FIELDS_KEY = os.getenv("SECURED_FIELDS_KEY")
-SECURED_FILDS_HASH_SALT = os.getenv("SECURED_FILDS_HASH_SALT")
+SECURED_FIELDS_KEY = config('SECURED_FIELDS_KEY')
+SECURED_FILDS_HASH_SALT = config('SECURED_FILDS_HASH_SALT')
 
 ALLOWED_HOSTS = ["127.0.0.1"]
 
@@ -75,6 +66,9 @@ SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
 SESSION_COOKIE_AGE = 10800
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 
+DEFAULT_EXCEPTION_REPORTER_FILTER = "exam.middleware.reporters.CustomSafeExceptionReporterFilter"
+DEFAULT_EXCEPTION_REPORTER = "exam.middleware.reporters.CustomExceptionReporter"
+
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -91,6 +85,12 @@ TEMPLATES = [
 ]
 
 MAILERS = {
+    "default": {
+        "BACKEND": "django.core.mail.backends.filebased.EmailBackend",
+        "OPTIONS": {
+            "file_path": "tmp/mail/",
+        },
+    },
     "admin": {
         "BACKEND": "django.core.mail.backends.filebased.EmailBackend",
         "OPTIONS": {
@@ -99,62 +99,62 @@ MAILERS = {
     },
 }
 
-# LOGGING = {
-#     "version": 1,
-#     "disable_existing_loggers": False,
-#     "filters": {
-#         "require_debug_false": {
-#             "()": "django.utils.log.RequireDebugFalse",
-#         },
-#         "require_debug_true": {
-#             "()": "django.utils.log.RequireDebugTrue",
-#         },
-#     },
-#     "formatters": {
-#         "django.server": {
-#             "()": "django.utils.log.ServerFormatter",
-#             "format": "[{server_time}] {message}",
-#             "style": "{",
-#         }
-#     },
-#     "handlers": {
-#         "console": {
-#             "level": "INFO",
-#             "filters": ["require_debug_true"],
-#             "class": "logging.StreamHandler",
-#         },
-#         "django.server": {
-#             "level": "INFO",
-#             "class": "logging.StreamHandler",
-#             "formatter": "django.server",
-#         },
-#         "mail_admins_debug": {
-#             "level": "WARNING",
-#             "filters": ["require_debug_true"],
-#             "class": "django.utils.log.AdminEmailHandler",
-#             "include_html": False,
-#             "using": "file",
-#         },
-#         "mail_admins": {
-#             "level": "ERROR",
-#             "filters": ["require_debug_false"],
-#             "class": "django.utils.log.AdminEmailHandler",
-#             "include_html": False,
-#             "using": "admin"
-#         },
-#     },
-#     "loggers": {
-#         "django": {
-#             "handlers": ["console", "mail_admins", "mail_admins_debug"],
-#             "level": "INFO",
-#         },
-#         "django.server": {
-#             "handlers": ["django.server"],
-#             "level": "INFO",
-#             "propagate": False,
-#         },
-#     },
-# }
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {
+        "require_debug_false": {
+            "()": "django.utils.log.RequireDebugFalse",
+        },
+        "require_debug_true": {
+            "()": "django.utils.log.RequireDebugTrue",
+        },
+    },
+    "formatters": {
+        "django.server": {
+            "()": "django.utils.log.ServerFormatter",
+            "format": "[{server_time}] {message}",
+            "style": "{",
+        }
+    },
+    "handlers": {
+        "console": {
+            "level": "INFO",
+            "filters": ["require_debug_true"],
+            "class": "logging.StreamHandler",
+        },
+        "django.server": {
+            "level": "INFO",
+            "class": "logging.StreamHandler",
+            "formatter": "django.server",
+        },
+        "mail_admins_debug": {
+            "level": "WARNING",
+            "filters": ["require_debug_true"],
+            "class": "django.utils.log.AdminEmailHandler",
+            "include_html": True,
+            "using": "admin",
+        },
+        "mail_admins": {
+            "level": "ERROR",
+            "filters": ["require_debug_false"],
+            "class": "exam.middleware.handlers.CustomAdminEmailHandler",
+            "include_html": False,
+            "using": "admin"
+        },
+    },
+    "loggers": {
+        "django": {
+            "handlers": ["console", "mail_admins", "mail_admins_debug"],
+            "level": "INFO",
+        },
+        "django.server": {
+            "handlers": ["django.server"],
+            "level": "INFO",
+            "propagate": False,
+        },
+    },
+}
 
 WSGI_APPLICATION = 'flawedsite.wsgi.application'
 

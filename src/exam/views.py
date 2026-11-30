@@ -338,7 +338,7 @@ def login_data_is_valid(request, form):
         if form.is_valid():
             user = form.get_user()
 
-            if user.login_attempts > settings.MAX_LOGIN_ATTEMPTS-1:
+            if user.login_attempts >= settings.MAX_LOGIN_ATTEMPTS:
                 event_logger.log_event(request=request,
                     event="locked account login attempt",
                     actor=user,
@@ -347,7 +347,7 @@ def login_data_is_valid(request, form):
                 return False
             return True
 
-        if user.login_attempts > settings.MAX_LOGIN_ATTEMPTS-1:
+        if user.login_attempts >= settings.MAX_LOGIN_ATTEMPTS:
             msg = f" User '{user.username}' attempted login to a locked account."
             event_logger.log_event(request=request,
                 event="locked account login attempt",
@@ -367,7 +367,6 @@ def login_data_is_valid(request, form):
 
         user.login_attempts = user.login_attempts + 1
         user.save()
-        return False
 
     event_logger.log_event(request=request,
         event="login failed",
@@ -387,7 +386,6 @@ class LoginView(View):
 
     def post(self, request):
         form = AuthenticationForm(data=request.POST)
-
         # FLAW 4: Identification and Authentication Failures
         if login_data_is_valid(request, form):
         # if form.is_valid():
