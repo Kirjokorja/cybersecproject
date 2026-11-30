@@ -409,8 +409,9 @@ class LoginView(View):
 @csrf_protect
 @sensitive_post_parameters("csrfmiddlewaretoken")
 def logout_view(request):
-    user = User.objects.get(pk=request.user.id)
+    u_id = request.user.id
     logout(request)
+    user = User.objects.get(id=u_id)
     event_logger.log_event(request=request,
                            event="logout",
                            actor=user,

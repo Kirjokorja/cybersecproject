@@ -25,8 +25,7 @@ class EventLogger:
         self._logger = django_logger
 
     def _parse_request(self, request, level):
-        request_text = "User: " + str(request.user) + "\n"
-        request_text = request_text + "Scheme: " + request.scheme + "\n"
+        request_text = "Scheme: " + request.scheme + "\n"
         request_text = request_text + "Method: " + str(request.method) + "\n"
         request_text = request_text + "Path: " + request.get_full_path()
 
@@ -44,7 +43,8 @@ class EventLogger:
     # FLAW 5: Security Logging and Monitoring Failures
     def log_event(self, request, event, msg="", actor=None):
         event_obj = LogEvent.objects.get(event_name=event)
-        message = msg + "\n" + self._parse_request(request, event_obj.severity_level.level)
+        message = msg + "\n" + "User: " + str(actor) + "\n"
+        message = message + self._parse_request(request, event_obj.severity_level.level)
 
         log_id = Log.objects.create(event_type=event_obj, message=message, actor=actor).pk
 
@@ -69,8 +69,7 @@ class ExceptionLogger:
         return response
 
     def _parse_request(self, request):
-        request_text = "User: " + str(request.user) + "\n"
-        request_text = request_text + "Scheme: " + request.scheme + "\n"
+        request_text = "Scheme: " + request.scheme + "\n"
         request_text = request_text + "Method: " + str(request.method) + "\n"
         request_text = request_text + "Path: " + str(request.get_full_path())
 
@@ -111,6 +110,7 @@ class ExceptionLogger:
             actor = None
 
         event_obj = event_objects[0]
+        msg = "User: " + str(request.user) + "\n"
         msg = self._parse_request(request) + "\n\n" + "".join(tb.format())
         log_id = Log.objects.create(event_type=event_obj,
                                 message=msg,

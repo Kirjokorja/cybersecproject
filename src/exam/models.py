@@ -1,7 +1,9 @@
+from django.conf import settings
 from django.db import models
 from django.apps import apps
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.contrib.auth.hashers import make_password, check_password
+from cryptography.fernet import Fernet
 import secured_fields
 
 class CustomUserManager(BaseUserManager):
@@ -126,6 +128,10 @@ class Log(models.Model):
     event_type = models.ForeignKey(LogEvent, null=True, on_delete=models.SET_NULL)
     message = secured_fields.EncryptedTextField()
     actor = models.ForeignKey(User, null=True, on_delete=models.SET_NULL)
+
+    # @property
+    # def safe_message(self):
+    #     f = Fernet(settings.)
 
     def __str__(self):
         if self.event_type:

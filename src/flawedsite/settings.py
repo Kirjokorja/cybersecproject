@@ -32,9 +32,10 @@ DEBUG = os.getenv("DEBUG") == "True"
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv("SECRET_KEY")
 
-SECURED_FIELDS_KEY = os.getenv("SECURED_FIELDS_KEY")
+SECRET_FERNET_KEY = os.getenv("SECRET_FERNET_KEY")
 
-SECURED_FIELDS_HASH_SALT = os.getenv("SECURED_FIELDS_HASH_SALT")
+SECURED_FIELDS_KEY = os.getenv("SECURED_FIELDS_KEY")
+SECURED_FILDS_HASH_SALT = os.getenv("SECURED_FILDS_HASH_SALT")
 
 ALLOWED_HOSTS = ["127.0.0.1"]
 
