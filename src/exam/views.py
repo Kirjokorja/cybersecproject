@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime, timedelta
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
@@ -338,7 +339,8 @@ def login_data_is_valid(request, form):
         if form.is_valid():
             user = form.get_user()
 
-            if user.login_attempts >= settings.MAX_LOGIN_ATTEMPTS:
+            if (user.login_attempts >= settings.MAX_LOGIN_ATTEMPTS and
+                user.lockout_time + timedelta(seconds=settings.LOCKOUT_TIME_S) >= datetime.now()):
                 event_logger.log_event(request=request,
                     event="locked account login attempt",
                     actor=user,

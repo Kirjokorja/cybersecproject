@@ -6,15 +6,16 @@ class RegistrationForm(UserCreationForm):
     class Meta:
         model = User
         fields = ("username",)
-        field_classes = {"username": UsernameField}
+        field_classes = {"username": UsernameField, "email": forms.EmailField}
 
     username = forms.CharField(
         label = "Username",
         max_length=30,
         validators=[]
     )
-    email = forms.CharField(
-        label = "E-mail"
+    email = forms.EmailField(
+        label = "E-mail",
+        max_length=50
     )
     password1 = forms.CharField(
         label = "Password",

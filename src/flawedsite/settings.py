@@ -33,7 +33,7 @@ ALLOWED_HOSTS = ["localhost"]
 ADMINS = ["admin@example.com"]
 
 MAX_LOGIN_ATTEMPTS = 3
-LOCKOUT_TIME_S = 86400
+LOCKOUT_TIME_S = 180
 
 
 # Application definition
@@ -66,7 +66,7 @@ MIDDLEWARE = [
 ROOT_URLCONF = 'flawedsite.urls'
 
 SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
-SESSION_COOKIE_AGE = 180
+SESSION_COOKIE_AGE = 10800
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 
 DEFAULT_EXCEPTION_REPORTER_FILTER = "exam.middleware.reporters.CustomSafeExceptionReporterFilter"
