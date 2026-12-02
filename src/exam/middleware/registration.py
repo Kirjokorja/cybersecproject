@@ -36,15 +36,15 @@ class CharacterPasswordValidator:
     def validate(self, password, user=None):
         if not self._contains_min_digits(password):
             raise ValidationError(
-                _('Password must contain at least %(min_amount)d digits.') % {'min_amount': self.min_amount}
+                _('Password must contain digits.')
             )
         if not self._contains_min_alpha(password):
             raise ValidationError(
-                _('Password must contain at least %(min_amount)d letters.') % {'min_amount': self.min_amount}
+                _('Password must contain letters.')
             )
         if not self._contains_min_chars(password):
             raise ValidationError(
-                _('Password must contain at least %(min_amount)d special characters.') % {'min_amount': self.min_amount}
+                _('Password must contain special characters.')
             )
 
     def get_help_text(self):

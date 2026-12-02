@@ -196,7 +196,7 @@ AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'exam.middleware.registration.CharacterPasswordValidator',
         'OPTIONS': {
-                    'min_amount': 2,
+            'min_amount': 1,
         }
     },
 ]
