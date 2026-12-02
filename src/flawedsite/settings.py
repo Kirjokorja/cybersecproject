@@ -28,7 +28,7 @@ SECRET_KEY = config('SECRET_KEY')
 SECURED_FIELDS_KEY = config('SECURED_FIELDS_KEY')
 SECURED_FILDS_HASH_SALT = config('SECURED_FILDS_HASH_SALT')
 
-ALLOWED_HOSTS = ["127.0.0.1"]
+ALLOWED_HOSTS = ["localhost"]
 
 ADMINS = ["admin@example.com"]
 
@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'secured_fields',
+    'django_mfa'
 ]
 
 MIDDLEWARE = [
@@ -58,16 +59,25 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django_mfa.middleware.MfaMiddleware',
 ]
 
 ROOT_URLCONF = 'flawedsite.urls'
 
 SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
-SESSION_COOKIE_AGE = 10800
+SESSION_COOKIE_AGE = 180
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 
 DEFAULT_EXCEPTION_REPORTER_FILTER = "exam.middleware.reporters.CustomSafeExceptionReporterFilter"
 DEFAULT_EXCEPTION_REPORTER = "exam.middleware.reporters.CustomExceptionReporter"
+
+MFA_EXEMPT_PATHS = ["/logout/"]
+MFA_FIDO2_RP_ID = "localhost"
+MFA_FIDO2_RP_NAME = "Exam"
+MFA_FACTORS = ["totp", "email", "recovery_codes"]
+MFA_ISSUER_NAME = "Exam"
+MFA_REQUIRED = True
 
 TEMPLATES = [
     {

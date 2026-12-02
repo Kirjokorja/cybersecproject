@@ -43,8 +43,8 @@ def add_log_events(apps, schema_editor):
 
 def add_users(apps, schema_editor):
     User.objects.create_superuser(username="admin", email="admin@example.com", password="thesuperboss")
-    User.objects.create_user(username="seppo", password="smithingismylife")
-    User.objects.create_user(username="onerva", password="letsplayhayday")
+    User.objects.create_user(username="seppo", email="seppo@example.com", password="smithingismylife")
+    User.objects.create_user(username="onerva", email="onerva@example.com", password="letsplayhayday")
 
 def add_questions(apps, schema_editor):
     withers = Choice.objects.create(choice_text="withers")

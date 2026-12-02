@@ -13,6 +13,9 @@ class RegistrationForm(UserCreationForm):
         max_length=30,
         validators=[]
     )
+    email = forms.CharField(
+        label = "E-mail"
+    )
     password1 = forms.CharField(
         label = "Password",
         widget=forms.PasswordInput(),

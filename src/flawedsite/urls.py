@@ -24,5 +24,6 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     # path("login/", LoginView.as_view(template_name="exam/login.html")),
     # path("logout/", LogoutView.as_view(next_page="/")),
-    path("", include("exam.urls"))
+    path("", include("exam.urls")),
+    path("mfa/", include("django_mfa.urls")),
 ]
