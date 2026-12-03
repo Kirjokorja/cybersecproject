@@ -1,73 +1,11 @@
-from django.conf import settings
 from django.db import models
-from django.apps import apps
-from django.contrib.auth.models import AbstractUser, BaseUserManager
-from django.contrib.auth.hashers import make_password, check_password
-from cryptography.fernet import Fernet
-import secured_fields
-
-class CustomUserManager(BaseUserManager):
-
-    def _create_any_user(self, username, email, password, **extra_fields):
-        if not username:
-            raise ValueError("The given username must be set")
-        email = self.normalize_email(email)
-        GlobalUserModel = apps.get_model(
-            self.model._meta.app_label, self.model._meta.object_name
-        )
-        username = GlobalUserModel.normalize_username(username)
-        user = self.model(username=username, email=email, **extra_fields)
-        # FLAW 2: Cryptographic Failures
-        # user.password = make_password(password)
-        user.password = password
-
-        user.save(using=self._db)
-        return user
-
-    def create_user(self, username, email=None, password=None, **extra_fields):
-        extra_fields.setdefault("is_staff", False)
-        extra_fields.setdefault("is_superuser", False)
-
-        return self._create_any_user(username, email, password, **extra_fields)
-
-    def create_superuser(self, username, email=None, password=None, **extra_fields):
-        extra_fields.setdefault("is_staff", True)
-        extra_fields.setdefault("is_superuser", True)
-
-        if extra_fields.get("is_staff") is not True:
-            raise ValueError("Superuser must have is_staff=True.")
-        if extra_fields.get("is_superuser") is not True:
-            raise ValueError("Superuser must have is_superuser=True.")
-
-        return self._create_any_user(username, email, password, **extra_fields)
+from django.contrib.auth.models import AbstractUser
+# FLAW 2: Cryptographic Failures
+# import secured_fields
 
 class User(AbstractUser):
     login_attempts = models.IntegerField(default=0)
-    # lockout_time = models.DateTimeField(auto_now=True)
-
-    objects = CustomUserManager()
-
-    # FLAW 2: Cryptographic Failures
-    def set_password(self, raw_password):
-        self.password = raw_password
-        # password hashing
-        # self.password = make_password(raw_password)
-        self._password = raw_password
-
-    def check_password(self, raw_password):
-
-        def setter(raw_password):
-            self.set_password(raw_password)
-            # Password hash upgrades shouldn't be considered password changes.
-            self._password = None
-            self.save(update_fields=["password"])
-
-        # password check
-        # return check_password(raw_password, self.password, setter)
-        if raw_password == self.password:
-            return True
-        return False
-
+    lockout_time = models.DateTimeField(auto_now=True)
 
 class Choice(models.Model):
     choice_text = models.CharField(max_length=200)
@@ -126,12 +64,10 @@ class LogEvent(models.Model):
 class Log(models.Model):
     time = models.DateTimeField(auto_now=True)
     event_type = models.ForeignKey(LogEvent, null=True, on_delete=models.SET_NULL)
-    message = secured_fields.EncryptedTextField()
+    # FLAW 2: Cryptographic Failures
+    # message = secured_fields.EncryptedTextField()
+    message = models.TextField()
     actor = models.ForeignKey(User, null=True, on_delete=models.SET_NULL)
-
-    # @property
-    # def safe_message(self):
-    #     f = Fernet(settings.)
 
     def __str__(self):
         if self.event_type:

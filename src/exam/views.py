@@ -2,7 +2,7 @@ import logging
 from datetime import datetime, timedelta
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ObjectDoesNotExist
@@ -219,8 +219,8 @@ def question_view(request, exam_id, question_id):
 @csrf_protect
 def results_view(request, exam_id, participant):
     # FLAW 1: Broken Access Control
-    if request.user.username != participant:
-        return redirect(reverse("exam:index"))
+    # if request.user.username != participant:
+    #     return redirect(reverse("exam:index"))
 
     results = Result.objects.filter(exam=exam_id, participant__username=participant)
 
@@ -286,7 +286,7 @@ def results_view(request, exam_id, participant):
 #     return redirect(reverse("exam:index"))
 
 @method_decorator(csrf_protect, name="dispatch")
-@method_decorator(sensitive_post_parameters("password", "csrfmiddlewaretoken"), name="dispatch")
+@method_decorator(sensitive_post_parameters("password1", "password2", "csrfmiddlewaretoken"), name="dispatch")
 class RegisterUserView(View):
 
     def get(self, request):
@@ -340,7 +340,7 @@ def login_data_is_valid(request, form):
             user = form.get_user()
 
             if (user.login_attempts >= settings.MAX_LOGIN_ATTEMPTS and
-                user.lockout_time + timedelta(seconds=settings.LOCKOUT_TIME_S) >= datetime.now()):
+                (user.lockout_time + timedelta(seconds=settings.LOCKOUT_TIME_S)).timestamp() >= datetime.now().timestamp()):
                 event_logger.log_event(request=request,
                     event="locked account login attempt",
                     actor=user,
@@ -389,8 +389,8 @@ class LoginView(View):
     def post(self, request):
         form = AuthenticationForm(data=request.POST)
         # FLAW 4: Identification and Authentication Failures
-        if login_data_is_valid(request, form):
-        # if form.is_valid():
+        # if login_data_is_valid(request, form):
+        if form.is_valid():
             user = form.get_user()
             reset_login_attempts(user)
             login(request, user)

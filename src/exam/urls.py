@@ -7,7 +7,7 @@ app_name = "exam"
 # FLAW 1: Broken Access Control
 # extra_patterns = [
 #     path("", ExamView.as_view(), name="exam"),
-#     path("<int:exam_id>/", views.results_view, name="results"),
+#     path("<int:exam_id>/", ExamView.as_view(), name="exam"),
 #     path("<int:exam_id>/question/<int:question_id>/", views.question, name="question"),
 #     path("<int:exam_id>/results/", views.results_view, name="results"),
 # ]

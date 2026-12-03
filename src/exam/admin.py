@@ -9,7 +9,7 @@ class UserAdmin(BaseUserAdmin):
     inlines = [ResultsInLine]
     fieldsets = BaseUserAdmin.fieldsets + (
         ('Custom Fields', {
-            'fields': ('login_attempts',)
+            'fields': ('login_attempts', 'lockout_time')
         }),
     )
 

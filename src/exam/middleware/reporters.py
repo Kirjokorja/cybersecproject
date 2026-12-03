@@ -1,18 +1,11 @@
-import inspect
-import itertools
 import re
 import sys
-import warnings
 
-from django.conf import settings
-from django.template import Context, TemplateDoesNotExist
+from django.template import TemplateDoesNotExist
 from django.template.defaultfilters import pprint
 from django.utils import timezone
-from django.utils.datastructures import MultiValueDict
 from django.utils.encoding import force_str
 from django.views import debug
-from django.views.decorators.debug import coroutine_functions_to_sensitive_variables
-from django.utils.regex_helper import _lazy_re_compile
 
 
 class CustomSafeExceptionReporterFilter(debug.SafeExceptionReporterFilter):
@@ -27,39 +20,9 @@ class CustomSafeExceptionReporterFilter(debug.SafeExceptionReporterFilter):
         self.hidden_settings = re.compile(hidden_settings, flags=re.I)
         self.cleansed_substitute = "********************"
 
-    # def cleanse_headers(self, key, value):
-
-    #     if key == settings.SESSION_COOKIE_NAME:
-    #         is_sensitive = True
-    #     else:
-    #         try:
-    #             is_sensitive = self.header_filter.search(key)
-    #         except TypeError:
-    #             is_sensitive = False
-    #     print(key + ": " + str(is_sensitive))
-
-    #     if is_sensitive:
-    #         cleansed = self.cleansed_substitute
-    #     elif isinstance(value, dict):
-    #         cleansed = {k: self.cleanse_headers(k, v) for k, v in value.items()}
-    #     elif isinstance(value, list):
-    #         cleansed = [self.cleanse_headers("", v) for v in value]
-    #     elif isinstance(value, tuple):
-    #         cleansed = tuple([self.cleanse_headers("", v) for v in value])
-    #     else:
-    #         cleansed = value
-
-    #     if callable(cleansed):
-    #         cleansed = debug.CallableSettingWrapper(cleansed)
-
-    #     return cleansed
-
     def get_safe_request_headers(self, request):
         headers_dict = {}
 
-        # if not request.headers:
-        #     return {}
-        # return {k: self.cleanse_headers(k, v) for k, v in request.headers.items()}
         for h in request.headers:
             if self.header_filter.search(h):
                 headers_dict[h] = self.cleansed_substitute
@@ -76,17 +39,9 @@ class CustomSafeExceptionReporterFilter(debug.SafeExceptionReporterFilter):
 
         if request.method == "GET":
             method_dict = self.get_cleansed_multivaluedict(request, request.GET)
-            # return {k: self.cleanse_setting(k, v) for k, v in request.GET}
-
-        # if request.method == "GET":
-        #     for k in request.GET:
-        #         if self.method_filter.search(k):
-        #             method_dict[k] = self.cleansed_substitute
-        #             continue
-        #         method_dict[k] = request.GET.get(k)
 
         return method_dict
-    
+
     def parse_request(self, request, level):
 
         request_text = "Scheme: " + request.scheme + "\n"
