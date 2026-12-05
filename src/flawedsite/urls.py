@@ -23,5 +23,5 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("exam.urls")),
     # FLAW 4:Identification and Authentication Failures
-    # path("mfa/", include("django_mfa.urls")),
+    path("mfa/", include("django_mfa.urls")),
 ]

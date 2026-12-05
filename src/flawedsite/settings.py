@@ -49,7 +49,7 @@ INSTALLED_APPS = [
     # FLAW 2: Cryptographic Failures
     # 'secured_fields',
     # FLAW 4:Identification and Authentication Failures
-    # 'django_mfa'
+    'django_mfa'
 ]
 
 MIDDLEWARE = [
@@ -63,7 +63,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     # FLAW 4:Identification and Authentication Failures
-    # 'django_mfa.middleware.MfaMiddleware',
+    'django_mfa.middleware.MfaMiddleware',
 ]
 
 ROOT_URLCONF = 'flawedsite.urls'
@@ -76,12 +76,12 @@ DEFAULT_EXCEPTION_REPORTER_FILTER = "exam.middleware.reporters.CustomSafeExcepti
 DEFAULT_EXCEPTION_REPORTER = "exam.middleware.reporters.CustomExceptionReporter"
 
 # FLAW 4:Identification and Authentication Failures
-# MFA_EXEMPT_PATHS = ["/logout/"]
-# MFA_FIDO2_RP_ID = "localhost"
-# MFA_FIDO2_RP_NAME = "Exam"
-# MFA_FACTORS = ["totp", "email", "recovery_codes"]
-# MFA_ISSUER_NAME = "Exam"
-# MFA_REQUIRED = True
+MFA_EXEMPT_PATHS = ["/logout/"]
+MFA_FIDO2_RP_ID = "localhost"
+MFA_FIDO2_RP_NAME = "Exam"
+MFA_FACTORS = ["totp", "email", "recovery_codes"]
+MFA_ISSUER_NAME = "Exam"
+MFA_REQUIRED = True
 
 TEMPLATES = [
     {

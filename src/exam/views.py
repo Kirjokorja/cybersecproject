@@ -315,7 +315,7 @@ class RegisterUserView(View):
             msg=f"Attempt to register username {request.POST["username"]} failed."
         )
         for error in form.errors:
-            logger.info("'%s': '%s'", error, form.errors[error][0])
+            logger.info("%s: %s", error, form.errors[error][0])
             if error == "username":
                 messages.info(request, form.errors[error][0])
             if error == "password1":

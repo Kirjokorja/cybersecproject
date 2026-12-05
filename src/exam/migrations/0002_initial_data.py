@@ -133,12 +133,12 @@ def forward(apps, schema_editor):
     add_participants_to_exams(apps, schema_editor)
 
 def reverse(apps, schema_editor):
-    remove_event_severity_level(apps, schema_editor)
-    remove_event_groups(apps, schema_editor)
-    remove_log_events(apps, schema_editor)
-    remove_users(apps, schema_editor)
     remove_exams(apps, schema_editor)
     remove_questions(apps, schema_editor)
+    remove_users(apps, schema_editor)
+    remove_log_events(apps, schema_editor)
+    remove_event_groups(apps, schema_editor)
+    remove_event_severity_level(apps, schema_editor)
 
 class Migration(migrations.Migration):
 
