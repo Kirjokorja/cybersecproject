@@ -38,7 +38,16 @@ class CustomSafeExceptionReporterFilter(debug.SafeExceptionReporterFilter):
         if request.method == "GET":
             method_dict = self.get_cleansed_multivaluedict(request, request.GET)
 
-        return method_dict
+        # Some extra cleaning is required
+        # since django-mfa doesn't use the sensitive_post_parametes decorator.
+        backup_cleanse = {}
+        for param in method_dict:
+            if self.header_filter.search(param):
+                backup_cleanse[param] = self.cleansed_substitute
+            else:
+                backup_cleanse[param] = method_dict[param]
+
+        return backup_cleanse
 
     def parse_request(self, request, level):
 

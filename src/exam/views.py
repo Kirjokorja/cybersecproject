@@ -17,6 +17,7 @@ from django.views.decorators.csrf import csrf_protect
 from exam.models import Choice, Result, User
 from exam.forms import RegistrationForm
 from exam.middleware.loggers import default_event_logger as event_logger
+from django_mfa import session
 
 logger=logging.getLogger("django")
 
@@ -159,7 +160,7 @@ class ExamView(View):
                     event_logger.log_event(
                         request=request,
                         event="exam completed",
-                        msg=msg, 
+                        msg=msg,
                         actor=request.user
                     )
                     return redirect(
@@ -370,12 +371,34 @@ def login_data_is_valid(request, form):
         user.login_attempts = user.login_attempts + 1
         user.save()
 
-    event_logger.log_event(request=request,
+    event_logger.log_event(
+        request=request,
         event="login failed",
         msg=msg
     )
 
     return False
+
+@login_required
+@require_GET
+@csrf_protect
+def verify_login(request):
+    user = request.user
+    if user.is_authenticated and session.is_verified(request):
+        event_logger.log_event(
+            request=request,
+            event="login success",
+            actor=user, msg=f"User {user.username} is verified."
+        )
+    return redirect(reverse("exam:index"))
+
+def is_locked(username):
+    users = User.objects.filter(username=username)
+    if users:
+        user = users[0]
+        if user.login_attempts >= settings.MAX_LOGIN_ATTEMPTS:
+            return False
+    return True
 
 @method_decorator(csrf_protect, name="dispatch")
 @method_decorator(sensitive_post_parameters("password", "csrfmiddlewaretoken"), name="dispatch")
@@ -392,7 +415,7 @@ class LoginView(View):
         # if login_data_is_valid(request, form):
         if form.is_valid():
             user = form.get_user()
-            reset_login_attempts(user)
+            # reset_login_attempts(user)
             login(request, user)
             event_logger.log_event(
                 request=request,
@@ -401,6 +424,12 @@ class LoginView(View):
             )
             return redirect(reverse("exam:index"))
 
+        msg = f"Username '{request.POST["username"]}' attempted to login with invalid credentials."
+        event_logger.log_event(
+            request=request,
+            event="login failed",
+            msg=msg
+        )
         messages.info(request, "Invalid credentials.")
         return redirect(reverse("exam:login"))
 
@@ -412,9 +441,10 @@ def logout_view(request):
     u_id = request.user.id
     logout(request)
     user = User.objects.get(id=u_id)
-    event_logger.log_event(request=request,
-                           event="logout",
-                           actor=user,
-                           msg=f"User {user} logged out."
+    event_logger.log_event(
+        request=request,
+        event="logout",
+        actor=user,
+        msg=f"User {user} logged out."
     )
     return redirect(reverse("exam:index"))

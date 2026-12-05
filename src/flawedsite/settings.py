@@ -39,7 +39,6 @@ LOCKOUT_TIME_S = 180
 # Application definition
 
 INSTALLED_APPS = [
-    'exam',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -48,12 +47,12 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     # FLAW 2: Cryptographic Failures
     # 'secured_fields',
+    'exam',
     # FLAW 4:Identification and Authentication Failures
-    'django_mfa'
+    'django_mfa',
 ]
 
 MIDDLEWARE = [
-    'exam.middleware.loggers.ExceptionLogger',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -64,6 +63,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     # FLAW 4:Identification and Authentication Failures
     'django_mfa.middleware.MfaMiddleware',
+    'exam.middleware.loggers.ExceptionLogger',
 ]
 
 ROOT_URLCONF = 'flawedsite.urls'

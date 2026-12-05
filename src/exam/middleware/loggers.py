@@ -1,4 +1,3 @@
-import logging
 import sys
 import traceback
 
@@ -7,6 +6,7 @@ from django.core.mail import mail_admins
 from django.contrib import messages
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils.deprecation import MiddlewareMixin
 from exam.models import Log, LogEvent
 from exam.middleware.reporters import CustomSafeExceptionReporterFilter
 
@@ -32,6 +32,41 @@ class EventLogger:
                        f" level event occured. Check log event id {log_id} for details.")
             subject = "Event Needs Attention"
             mail_admins(subject=subject, message=message, using="admin")
+
+class EventMiddleware(MiddlewareMixin):
+
+    def process_request(self, request):
+        print("in middleware test")
+        print(request.get_full_path())
+        if request.user:
+            print(str(request.user.is_authenticated))
+        print(str(bool(request.session.get("mfa", {}).get("verified"))))
+        # event_obj = LogEvent.objects.get(event_name=event)
+
+        # message = f"{msg}\nUser: {actor}\n"
+        # message += self.filter.parse_request(request, event_obj.severity_level.level)
+
+        # log_id = Log.objects.create(event_type=event_obj, message=message, actor=actor).pk
+
+        # if event_obj.severity_level.level > 1:
+        #     message = (f"{event_obj.severity_level.severity_name}" +
+        #                 f" level event occured. Check log event id {log_id} for details.")
+        #     subject = "Event Needs Attention"
+        #     mail_admins(subject=subject, message=message, using="admin")
+
+    # def log_event(self, request, event, msg="", actor=None):
+    #     event_obj = LogEvent.objects.get(event_name=event)
+
+    #     message = f"{msg}\nUser: {actor}\n"
+    #     message += self.filter.parse_request(request, event_obj.severity_level.level)
+
+    #     log_id = Log.objects.create(event_type=event_obj, message=message, actor=actor).pk
+
+    #     if event_obj.severity_level.level > 1:
+    #         message = (f"{event_obj.severity_level.severity_name}" +
+    #                    f" level event occured. Check log event id {log_id} for details.")
+    #         subject = "Event Needs Attention"
+    #         mail_admins(subject=subject, message=message, using="admin")
 
 class ExceptionLogger:
 
