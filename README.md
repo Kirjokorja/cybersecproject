@@ -24,27 +24,6 @@ poetry install
 potery run python3 manage.py migrate
 ```
 
-3. Activate database models:
-
-```bash
-poetry run python3 manage.py makemigrations polls
-```
-
-4. Create tables to the database from the models:
-
-```bash
-poetry run python3 manage.py migrate
-```
-
-5. Create the admin:
-
-```bash
-poetry run python3 manage.py createsuperuser
-```
-  - Enter a username of you choice.
-  - Enter an e-mail of your choice. (I suggest a moc e-mail.)
-  - Enter a password of your choice.
-
 ### Start the web site
 
 1. Start the server:
@@ -53,4 +32,4 @@ poetry run python3 manage.py createsuperuser
 poetry run python3 manage.py runserver
 ```
 
-2. Open the site in a browser by using URL  `http://127.0.0.1:8000/polls/`.
+2. Open the site in a browser by using URL  `http://localhost:8000`.

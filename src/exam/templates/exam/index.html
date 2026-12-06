@@ -6,10 +6,21 @@
   </head>
   <body>
     <p>You are logged in as {{user.username}}.</p>
-    <form action="logout/" method="POST">
-		    {% csrf_token %}
+    <form action="{% url 'exam:logout' %}" method="POST">
+		{% csrf_token %}
         <input type="submit" value="Logout"/>
     </form>
+    <p>
+        <h3>Search</h3>
+        <form action="/" method="GET">
+            <p>
+            <label for="query">Query</label>:
+            <input type="text" name="query" id="query" value="{{ query }}"/>
+            </p>
+            <input type="submit" value="Send"/>
+        </form>
+    </p>
+
     {% if messages %}
     <ul class="messages">
         {% for message in messages %}
@@ -18,16 +29,17 @@
     </ul>
     {% endif %}
     {% if exam_list %}
+        <h3>Exams</h3>
         <ul>
         {% for exam in exam_list %}
             <li><form action="{% url 'exam:exam' %}" method="POST">
                 {% csrf_token %}
-                {{exam.name_text}}
+                {{exam.name}}
                 <input type="hidden" name="exam_id" value="{{ exam.id }}"/>
                 <input type="submit" value="Go"/>
             </form></li>
-        </ul>
         {% endfor %}
+        </ul>
     {% else %}
         <p>No exams are available.</p>
     {% endif %}

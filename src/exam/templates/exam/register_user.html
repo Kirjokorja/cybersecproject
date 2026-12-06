@@ -2,12 +2,10 @@
 <html lang="en-US">
   <head>
     <meta charset="utf-8" />
-    <title>Login</title>
+    <title>Registration</title>
   </head>
   <body>
-    <form action="/register-user/" method="GET">
-      <input type="submit" value="Register"/>
-    </form>
+    <h2>Create user</h2>
     {% if messages %}
     <ul class="messages">
         {% for message in messages %}
@@ -15,11 +13,10 @@
         {% endfor %}
     </ul>
     {% endif %}
-    <h2>Login</h2>
-    <form method="POST">
+    <form action="{% url 'exam:register-user' %}" method="POST">
       {% csrf_token %}
       {{ form.as_p }}
-      <button type="submit">Login</button>
+      <button type="submit">Register</button>
     </form>
   </body>
 </html>

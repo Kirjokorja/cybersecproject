@@ -6,10 +6,11 @@
   </head>
     <body>
       <p>You are logged in as {{user.username}}.</p>
-      <form action="/logout/" method="POST">
+      <form action="{% url 'exam:logout' %}" method="POST">
         {% csrf_token %}
         <input type="submit" value="Logout"/>
       </form>
+      <h2>{{exam.name}}</h2>
       <form action="{% url 'exam:exam' %}" method="POST">
       {% csrf_token %}
       <fieldset>
