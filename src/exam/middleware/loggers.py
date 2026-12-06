@@ -6,16 +6,13 @@ from django.core.mail import mail_admins
 from django.contrib import messages
 from django.shortcuts import redirect
 from django.urls import reverse
-from django.utils.deprecation import MiddlewareMixin
 from exam.models import Log, LogEvent
 from exam.middleware.reporters import CustomSafeExceptionReporterFilter
 
 class EventLogger:
 
     def __init__(self,
-        # FLAW 5: Security Logging and Monitoring Failures
-        # report_filter = CustomSafeExceptionReporterFilter(header_filter = "API|AUTH|TOKEN|KEY|SECRET|PASS|SIGNATURE|COOKIE|HOST|Sec-Ch-Ua|User-Agent")
-        report_filter = CustomSafeExceptionReporterFilter(header_filter = "API|AUTH|TOKEN|KEY|SECRET|PASS|SIGNATURE|COOKIE")
+        report_filter = CustomSafeExceptionReporterFilter(header_filter = "API|AUTH|TOKEN|KEY|SECRET|PASS|SIGNATURE|COOKIE|HOST|Sec-Ch-Ua|User-Agent")
     ):
         self.filter = report_filter
 

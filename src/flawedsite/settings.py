@@ -63,7 +63,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     # FLAW 4:Identification and Authentication Failures
     # 'django_mfa.middleware.MfaMiddleware',
-    'exam.middleware.loggers.ExceptionLogger',
+    # FLAW 5: Security Logging and Monitoring Failures
+    # 'exam.middleware.loggers.ExceptionLogger',
 ]
 
 ROOT_URLCONF = 'flawedsite.urls'
@@ -98,77 +99,78 @@ TEMPLATES = [
     },
 ]
 
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.filebased.EmailBackend",
-        "OPTIONS": {
-            "file_path": "tmp/mail/",
-        },
-    },
-    "admin": {
-        "BACKEND": "django.core.mail.backends.filebased.EmailBackend",
-        "OPTIONS": {
-            "file_path": "tmp/mail/admin",
-        },
-    },
-}
+# FLAW 5: Security Logging and Monitoring Failures
+# MAILERS = {
+#     "default": {
+#         "BACKEND": "django.core.mail.backends.filebased.EmailBackend",
+#         "OPTIONS": {
+#             "file_path": "tmp/mail/",
+#         },
+#     },
+#     "admin": {
+#         "BACKEND": "django.core.mail.backends.filebased.EmailBackend",
+#         "OPTIONS": {
+#             "file_path": "tmp/mail/admin",
+#         },
+#     },
+# }
 
-LOGGING = {
-    "version": 1,
-    "disable_existing_loggers": False,
-    "filters": {
-        "require_debug_false": {
-            "()": "django.utils.log.RequireDebugFalse",
-        },
-        "require_debug_true": {
-            "()": "django.utils.log.RequireDebugTrue",
-        },
-    },
-    "formatters": {
-        "django.server": {
-            "()": "django.utils.log.ServerFormatter",
-            "format": "[{server_time}] {message}",
-            "style": "{",
-        }
-    },
-    "handlers": {
-        "console": {
-            "level": "INFO",
-            "filters": ["require_debug_true"],
-            "class": "logging.StreamHandler",
-        },
-        "django.server": {
-            "level": "INFO",
-            "class": "logging.StreamHandler",
-            "formatter": "django.server",
-        },
-        "mail_admins_debug": {
-            "level": "WARNING",
-            "filters": ["require_debug_true"],
-            "class": "django.utils.log.AdminEmailHandler",
-            "include_html": True,
-            "using": "admin",
-        },
-        "mail_admins": {
-            "level": "ERROR",
-            "filters": ["require_debug_false"],
-            "class": "exam.middleware.handlers.CustomAdminEmailHandler",
-            "include_html": False,
-            "using": "admin"
-        },
-    },
-    "loggers": {
-        "django": {
-            "handlers": ["console", "mail_admins", "mail_admins_debug"],
-            "level": "INFO",
-        },
-        "django.server": {
-            "handlers": ["django.server"],
-            "level": "INFO",
-            "propagate": False,
-        },
-    },
-}
+# LOGGING = {
+#     "version": 1,
+#     "disable_existing_loggers": False,
+#     "filters": {
+#         "require_debug_false": {
+#             "()": "django.utils.log.RequireDebugFalse",
+#         },
+#         "require_debug_true": {
+#             "()": "django.utils.log.RequireDebugTrue",
+#         },
+#     },
+#     "formatters": {
+#         "django.server": {
+#             "()": "django.utils.log.ServerFormatter",
+#             "format": "[{server_time}] {message}",
+#             "style": "{",
+#         }
+#     },
+#     "handlers": {
+#         "console": {
+#             "level": "INFO",
+#             "filters": ["require_debug_true"],
+#             "class": "logging.StreamHandler",
+#         },
+#         "django.server": {
+#             "level": "INFO",
+#             "class": "logging.StreamHandler",
+#             "formatter": "django.server",
+#         },
+#         "mail_admins_debug": {
+#             "level": "WARNING",
+#             "filters": ["require_debug_true"],
+#             "class": "django.utils.log.AdminEmailHandler",
+#             "include_html": True,
+#             "using": "admin",
+#         },
+#         "mail_admins": {
+#             "level": "ERROR",
+#             "filters": ["require_debug_false"],
+#             "class": "exam.middleware.handlers.CustomAdminEmailHandler",
+#             "include_html": False,
+#             "using": "admin"
+#         },
+#     },
+#     "loggers": {
+#         "django": {
+#             "handlers": ["console", "mail_admins", "mail_admins_debug"],
+#             "level": "INFO",
+#         },
+#         "django.server": {
+#             "handlers": ["django.server"],
+#             "level": "INFO",
+#             "propagate": False,
+#         },
+#     },
+# }
 
 WSGI_APPLICATION = 'flawedsite.wsgi.application'
 

@@ -62,10 +62,10 @@ class CustomSafeExceptionReporterFilter(debug.SafeExceptionReporterFilter):
             request_text += f"\n{k}: {safe_cookies.get(k)}"
 
         # FLAW 5: Security Logging and Monitoring Failures
-        # if level > 1:
-        safe_headers = self.get_safe_request_headers(request)
-        for h in safe_headers:
-            request_text += f"\n{h}: {safe_headers.get(h)}"
+        if level > 1:
+            safe_headers = self.get_safe_request_headers(request)
+            for h in safe_headers:
+                request_text += f"\n{h}: {safe_headers.get(h)}"
 
         request_text += "\n\nMethod params:\n"
 
