@@ -13,7 +13,6 @@ def isloggedin(response):
 	soup = bs.BeautifulSoup(response.text, 'html.parser')
 	return soup.title.text.startswith('Exams')
 
-
 def test_password(address, candidates):
 	login_address = address + "/login/"
 	with requests.Session() as session:
@@ -29,7 +28,6 @@ def test_password(address, candidates):
 			if isloggedin(response):
 				return password
 	return None
-
 
 def main(argv):
 	address = sys.argv[1]

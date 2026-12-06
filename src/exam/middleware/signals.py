@@ -13,7 +13,7 @@ def log_mfa_factor_added(sender, user, authenticator, request, **kwargs):
         request=request,
         event="mfa factor added",
         actor=user,
-        msg=f"User {user.username} added {authenticator} to account."
+        msg=f"User {user.username} added {authenticator} authentication to account."
     )
 
 @receiver(mfa_verified)
@@ -29,6 +29,6 @@ def log_mfa_verified(sender, request, user, **kwargs):
 def log_mfa_verification_failed(sender, request, user, **kwargs):
     event_logger.log_event(
         request=request,
-        event="login failed",
+        event="verification failed",
         msg=f"Username {user} verification failed."
     )
