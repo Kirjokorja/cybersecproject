@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.hashers import check_password
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import connection
 from django.shortcuts import render, redirect
@@ -17,7 +18,8 @@ from django.views.decorators.csrf import csrf_protect
 from exam.models import Choice, Result, User
 from exam.forms import RegistrationForm
 from exam.middleware.loggers import default_event_logger as event_logger
-from django_mfa import session
+# FLAW 4: Identification and Authentication Failures
+# from django_mfa import session
 
 logger=logging.getLogger("django")
 
@@ -250,42 +252,6 @@ def results_view(request, exam_id, participant):
     )
     return redirect(reverse("exam:index"))
 
-# FLAW 1: Broken Access Control
-# @login_required
-# @require_GET
-# @csrf_protect
-# def results_view(request, exam_id):
-#     results = Result.objects.filter(exam=exam_id, participant=request.user)
-
-#     if results:
-#         progress = results.filter(answered = -1)
-
-#         if progress:
-#             logger.info(
-#                 "Exam %s has not been taken yet by %s.",
-#                 exam_id,
-#                 request.user
-#             )
-#             messages.info(request, "The exam has not been taken yet.")
-#             return redirect(reverse("exam:index"))
-
-#         question_list = get_exam_question_answers(results)
-#         context = {
-#             "exam_id": exam_id,
-#             "exam_name": results[0].exam.name,
-#             "participant": results[0].participant.username,
-#             "questions": question_list,
-#             "points": count_points(results)
-#         }
-#         return render(request, "exam/results.html", context)
-
-#     logger.warning(
-#         "Exam %s does not have any results for user %s or the exam does not exist.",
-#         exam_id,
-#         request.user
-#     )
-#     return redirect(reverse("exam:index"))
-
 @method_decorator(csrf_protect, name="dispatch")
 @method_decorator(sensitive_post_parameters("password1", "password2", "csrfmiddlewaretoken"), name="dispatch")
 class RegisterUserView(View):
@@ -330,34 +296,19 @@ def reset_login_attempts(user):
     user.login_attempts = 0
     user.save()
 
-def login_data_is_valid(request, form):
+def login_is_allowed(request):
     users = User.objects.filter(username=request.POST["username"])
-    msg = f"Username '{request.POST["username"]}' attempted to login with invalid credentials."
-
     if users:
         user = users[0]
-
-        if form.is_valid():
-            user = form.get_user()
-
-            if (user.login_attempts >= settings.MAX_LOGIN_ATTEMPTS and
-                (user.lockout_time + timedelta(seconds=settings.LOCKOUT_TIME_S)).timestamp() >= datetime.now().timestamp()):
-                event_logger.log_event(request=request,
-                    event="locked account login attempt",
-                    actor=user,
-                    msg=f"User '{user.username}' attempted login to a locked account."
-                )
-                return False
-            return True
-
         if user.login_attempts >= settings.MAX_LOGIN_ATTEMPTS:
-            msg = f" User '{user.username}' attempted login to a locked account."
             event_logger.log_event(request=request,
                 event="locked account login attempt",
                 actor=user,
-                msg=msg
+                msg=f"User '{user.username}' attempted login to a locked account."
             )
             return False
+        if check_password(request.POST["password"], user.password):
+            return True
 
         if user.login_attempts == settings.MAX_LOGIN_ATTEMPTS-1:
             msg = (f" User {user.username} attempted to login" +
@@ -371,34 +322,7 @@ def login_data_is_valid(request, form):
         user.login_attempts = user.login_attempts + 1
         user.save()
 
-    event_logger.log_event(
-        request=request,
-        event="login failed",
-        msg=msg
-    )
-
     return False
-
-@login_required
-@require_GET
-@csrf_protect
-def verify_login(request):
-    user = request.user
-    if user.is_authenticated and session.is_verified(request):
-        event_logger.log_event(
-            request=request,
-            event="login success",
-            actor=user, msg=f"User {user.username} is verified."
-        )
-    return redirect(reverse("exam:index"))
-
-def is_locked(username):
-    users = User.objects.filter(username=username)
-    if users:
-        user = users[0]
-        if user.login_attempts >= settings.MAX_LOGIN_ATTEMPTS:
-            return False
-    return True
 
 @method_decorator(csrf_protect, name="dispatch")
 @method_decorator(sensitive_post_parameters("password", "csrfmiddlewaretoken"), name="dispatch")
@@ -412,10 +336,10 @@ class LoginView(View):
     def post(self, request):
         form = AuthenticationForm(data=request.POST)
         # FLAW 4: Identification and Authentication Failures
-        # if login_data_is_valid(request, form):
+        # if login_is_allowed(request):
         if form.is_valid():
             user = form.get_user()
-            # reset_login_attempts(user)
+            reset_login_attempts(user)
             login(request, user)
             event_logger.log_event(
                 request=request,

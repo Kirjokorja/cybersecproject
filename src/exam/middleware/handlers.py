@@ -61,7 +61,6 @@ class CustomAdminEmailHandler(AdminEmailHandler):
         )
         html_message = reporter.get_traceback_html() if self.include_html else None
         self.send_mail(subject, message, html_message=html_message)
-        # self.send_mail(subject, message)
 
     def send_mail(self, subject, message, *args, **kwargs):
         try:
