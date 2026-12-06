@@ -1,8 +1,7 @@
 import logging
-from datetime import datetime, timedelta
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import login, logout
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.hashers import check_password
@@ -252,6 +251,10 @@ def results_view(request, exam_id, participant):
     )
     return redirect(reverse("exam:index"))
 
+def auto_login(request, user):
+    authenticate(request=request, credentials=user)
+    login(request, user)
+
 @method_decorator(csrf_protect, name="dispatch")
 @method_decorator(sensitive_post_parameters("password1", "password2", "csrfmiddlewaretoken"), name="dispatch")
 class RegisterUserView(View):
@@ -273,7 +276,8 @@ class RegisterUserView(View):
                 actor=user,
                 msg=f"User {user} registered successfully."
             )
-            messages.info(request, "The user has been created successfuly.")
+            auto_login(request, user)
+            messages.info(request, "User has been created successfuly.")
             return redirect(reverse("exam:index"))
 
         event_logger.log_event(

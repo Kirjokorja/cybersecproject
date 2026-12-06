@@ -18,10 +18,16 @@ This project demonstrates a web site with five security flaws.
 poetry install
 ```
 
-2. In the same directory create the database:
+2. Create .env file:
 
 ```bash
-potery run python3 manage.py migrate
+potery run python3 src/manage.py create_env
+```
+
+3. In the same directory create the database:
+
+```bash
+potery run python3 src/manage.py migrate
 ```
 
 ### Start the web site
@@ -29,7 +35,7 @@ potery run python3 manage.py migrate
 1. Start the server:
 
 ```bash
-poetry run python3 manage.py runserver
+poetry run python3 src/manage.py runserver
 ```
 
 2. Open the site in a browser by using URL  `http://localhost:8000`.
