@@ -26,8 +26,8 @@ class CustomSafeExceptionReporterFilter(debug.SafeExceptionReporterFilter):
         for h in request.headers:
             if self.header_filter.search(h):
                 headers_dict[h] = self.cleansed_substitute
-                continue
-            headers_dict[h] = request.headers.get(h)
+            else:
+                headers_dict[h] = request.headers.get(h)
 
         return headers_dict
 
@@ -61,10 +61,11 @@ class CustomSafeExceptionReporterFilter(debug.SafeExceptionReporterFilter):
         for k in safe_cookies:
             request_text += f"\n{k}: {safe_cookies.get(k)}"
 
-        if level > 1:
-            safe_headers = self.get_safe_request_headers(request)
-            for h in safe_headers:
-                request_text += f"\n{h}: {safe_headers.get(h)}"
+        # FLAW 5: Security Logging and Monitoring Failures
+        # if level > 1:
+        safe_headers = self.get_safe_request_headers(request)
+        for h in safe_headers:
+            request_text += f"\n{h}: {safe_headers.get(h)}"
 
         request_text += "\n\nMethod params:\n"
 

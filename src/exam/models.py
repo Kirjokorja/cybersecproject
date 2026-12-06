@@ -4,6 +4,8 @@ from django.contrib.auth.models import AbstractUser
 # import secured_fields
 
 class User(AbstractUser):
+    # FLAW 2: Cryptographic Failures
+    # email = secured_fields.EncryptedCharField()
     login_attempts = models.IntegerField(default=0)
     lockout_time = models.DateTimeField(auto_now=True)
 

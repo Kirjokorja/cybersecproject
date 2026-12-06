@@ -38,4 +38,11 @@ potery run python3 src/manage.py migrate
 poetry run python3 src/manage.py runserver
 ```
 
-2. Open the site in a browser by using URL  `http://localhost:8000`.
+2. Open the site in a browser by using URL  `http://localhost:8000`. You must use `localhost` instead of the internal IP address for the site to work as intended.
+
+The database already contains three users:
+| username | password | superuser |
+| :----:|:-----| :---------|
+| admin | thesuperboss | Yes |
+| onerva | letsplayhayday | No |
+| seppo | smithingismylife | No |
