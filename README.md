@@ -24,7 +24,7 @@ poetry install
 potery run python3 src/manage.py create_env
 ```
 
-3. In the same directory create the database:
+3. Create the database:
 
 ```bash
 potery run python3 src/manage.py migrate

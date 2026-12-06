@@ -18,7 +18,7 @@ from exam.models import Choice, Result, User
 from exam.forms import RegistrationForm
 from exam.middleware.loggers import default_event_logger as event_logger
 # FLAW 4: Identification and Authentication Failures
-# from django_mfa import session
+from django_mfa import session
 
 logger=logging.getLogger("django")
 
@@ -256,7 +256,7 @@ def auto_login(request, user):
     login(request, user)
 
 @method_decorator(csrf_protect, name="dispatch")
-@method_decorator(sensitive_post_parameters("password1", "password2", "csrfmiddlewaretoken"), name="dispatch")
+@method_decorator(sensitive_post_parameters("password1", "password2", "csrfmiddlewaretoken", "email"), name="dispatch")
 class RegisterUserView(View):
 
     def get(self, request):
@@ -277,7 +277,6 @@ class RegisterUserView(View):
                 msg=f"User {user} registered successfully."
             )
             auto_login(request, user)
-            messages.info(request, "User has been created successfuly.")
             return redirect(reverse("exam:index"))
 
         event_logger.log_event(
@@ -340,17 +339,17 @@ class LoginView(View):
     def post(self, request):
         form = AuthenticationForm(data=request.POST)
         # FLAW 4: Identification and Authentication Failures
-        # if login_is_allowed(request):
-        if form.is_valid():
-            user = form.get_user()
-            reset_login_attempts(user)
-            login(request, user)
-            event_logger.log_event(
-                request=request,
-                event="login success",
-                actor=user, msg=f"User {user.username} logged in."
-            )
-            return redirect(reverse("exam:index"))
+        if login_is_allowed(request):
+            if form.is_valid():
+                user = form.get_user()
+                reset_login_attempts(user)
+                login(request, user)
+                event_logger.log_event(
+                    request=request,
+                    event="login success",
+                    actor=user, msg=f"User {user.username} logged in."
+                )
+                return redirect(reverse("exam:index"))
 
         msg = f"Username '{request.POST["username"]}' attempted to login with invalid credentials."
         event_logger.log_event(

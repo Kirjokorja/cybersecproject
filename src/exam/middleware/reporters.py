@@ -12,9 +12,11 @@ class CustomSafeExceptionReporterFilter(debug.SafeExceptionReporterFilter):
 
     def __init__(self,
             header_filter = "API|AUTH|TOKEN|KEY|SECRET|PASS|SIGNATURE|COOKIE",
+            method_filter = "API|AUTH|TOKEN|KEY|SECRET|PASS|SIGNATURE|COOKIE|CODE",
             hidden_settings = "API|AUTH|TOKEN|KEY|SECRET|PASS|SIGNATURE|HTTP_COOKIE|SECURED"
         ):
         self.header_filter = re.compile(header_filter, flags=re.I)
+        self.method_filter = re.compile(method_filter, flags=re.I)
         self.hidden_settings = re.compile(hidden_settings, flags=re.I)
         self.cleansed_substitute = "********************"
 
@@ -39,10 +41,10 @@ class CustomSafeExceptionReporterFilter(debug.SafeExceptionReporterFilter):
             method_dict = self.get_cleansed_multivaluedict(request, request.GET)
 
         # Some extra cleaning is required
-        # since django-mfa doesn't use the sensitive_post_parametes decorator.
+        # since django-mfa doesn't seem to use the sensitive_post_parametes decorator.
         backup_cleanse = {}
         for param in method_dict:
-            if self.header_filter.search(param):
+            if self.method_filter.search(param):
                 backup_cleanse[param] = self.cleansed_substitute
             else:
                 backup_cleanse[param] = method_dict[param]

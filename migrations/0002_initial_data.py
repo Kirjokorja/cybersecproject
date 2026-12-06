@@ -30,6 +30,9 @@ def add_log_events(apps, schema_editor):
     LogEvent.objects.create(event_group=user_actions, event_name="consecutive failed login attempts", severity_level=level_2)
     LogEvent.objects.create(event_group=user_actions, event_name="logout", severity_level=user_actions.severity_level)
     LogEvent.objects.create(event_group=user_actions, event_name="exam completed", severity_level=user_actions.severity_level)
+    LogEvent.objects.create(event_group=user_actions, event_name="mfa factor added", severity_level=user_actions.severity_level)
+    LogEvent.objects.create(event_group=user_actions, event_name="verification success", severity_level=user_actions.severity_level)
+    LogEvent.objects.create(event_group=user_actions, event_name="verification failed", severity_level=user_actions.severity_level)
 
     LogEvent.objects.create(event_group=admin_actions, event_name="admin register success", severity_level=admin_actions.severity_level)
     LogEvent.objects.create(event_group=admin_actions, event_name="admin register failed", severity_level=admin_actions.severity_level)
