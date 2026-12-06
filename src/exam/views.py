@@ -96,8 +96,8 @@ def index(request):
         query = "%" + request.GET["query"] + "%"
 
     # FLAW 3: Injection
-    exams = query_exam_flawed(request.user.id, query)
     # exams = query_exam_fixed(request.user.id, query)
+    exams = query_exam_flawed(request.user.id, query)
 
     exam_list = []
     for exam in exams:
